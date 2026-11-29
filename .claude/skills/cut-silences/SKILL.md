@@ -22,6 +22,8 @@ description: Remove dead air from a talking video - silences, long pauses, ums a
 | `--keep-fillers` | off | keep um / uh / erm |
 | `--punch 1.1` | 1 (off) | zoom in 10% on every other cut so jump cuts feel deliberate. Use 1.08 to 1.15 |
 | `--punch-y` | 0.38 | where the face sits vertically (0 top, 1 bottom) for the zoom centre |
+| `--beats 4` | 0 (off) | with `--punch`: also switch the zoom at sentence and comma breaks, at least this many seconds apart, without cutting anything. Use it for fluent speakers who leave no pauses |
+| `--hook a-b,c-d` | none | play these ranges (original seconds, used exactly) first as a teaser, then the video from the start. Use it to open on the best line. The line still plays in its normal place unless you `--drop` it there. Split a range to tighten a pause inside the teaser |
 
 ## Notes
 - Cuts get a tiny audio fade, so there are no clicks.

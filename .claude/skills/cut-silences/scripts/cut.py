@@ -12,6 +12,8 @@ usage: python3 cut.py <video> [options]
   --punch-y 0.38     where the face sits, 0 top .. 1 bottom, for the punch-in centre
   --beats 4          with --punch: also switch the zoom at sentence and comma breaks at least this many seconds apart,
                      without cutting anything (for fluent speakers with few pauses). 0 = off
+  --hook a-b,c-d     play these ranges (ORIGINAL seconds, used exactly as given) first as a teaser, then the
+                     video from the start. They also stay in their normal place unless you --drop them there
   --out <file>       default <video>_cut.mp4
   --dry-run          only print the plan
 
@@ -103,7 +105,7 @@ def main():
     ap.add_argument('--tail', type=float, default=0.14); ap.add_argument('--drop', default='')
     ap.add_argument('--keep-fillers', action='store_true'); ap.add_argument('--punch', type=float, default=1.0)
     ap.add_argument('--punch-y', type=float, default=0.38); ap.add_argument('--out'); ap.add_argument('--dry-run', action='store_true')
-    ap.add_argument('--beats', type=float, default=0)
+    ap.add_argument('--beats', type=float, default=0); ap.add_argument('--hook', default='')
     a = ap.parse_args()
     src = os.path.abspath(a.video); base = os.path.splitext(src)[0]
     if not (os.path.exists(base + '.words.json') and os.path.exists(base + '.speech.json')):
@@ -113,8 +115,12 @@ def main():
     dur, W, H, fps, has_audio = probe(src)
     keep = plan(words, speech, dur, a)
     if not keep: sys.exit('Nothing left to keep: no speech found.')
+    if a.hook:
+        hook = ranges(a.hook)
+        keep = [(max(0.0, x), min(dur, y)) for x, y in hook] + keep
+        print('hook first: ' + ', '.join(f'{x:.2f} - {y:.2f}' for x, y in hook))
     total = sum(y - x for x, y in keep)
-    print(f'{len(keep)} pieces kept, {dur:.1f}s -> {total:.1f}s ({dur - total:.1f}s of silence and cuts removed)')
+    print(f'{len(keep)} pieces kept, {dur:.1f}s -> {total:.1f}s')
     for x, y in keep: print(f'  keep {x:7.2f} - {y:7.2f}')
     vpieces = split(keep, beat_splits(words, keep, a.beats, fps)) if a.beats > 0 and a.punch > 1.001 else keep
     if len(vpieces) > len(keep): print(f'  {len(vpieces) - len(keep)} extra punch-in changes at sentence ends')

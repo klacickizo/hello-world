@@ -23,8 +23,14 @@ Work in a scratch folder. Copy the upload there first, and put finished files wh
 - Cut every pause over about 0.35s, plus ums, false starts and repeated takes. Dead air is the main reason people scroll away.
 - `--punch 1.1` zooms in on alternate cuts so jump cuts look intentional.
 - **Hook check:** the first 1 to 2 seconds must be a strong line. If the clip opens with "Hi guys" or "So today", suggest dropping it (or do it if they asked for a full edit) and say so in one line.
+- **Best line first:** when the strongest line comes later (a bold rule, a number, a punchline), open on it with `--hook a-b` as a teaser, then the story from the start.
+- **Fluent speaker, no pauses?** Add `--beats 4` so the punch-in still changes every few seconds.
+- After cutting, re-transcribe the cut file and compare: a missing or garbled word at a cut means loosen that `--drop` edge.
 
-## 3. Effects (2 to 5 for a 60s clip; fewer is better)
+## 2b. Studio quality (when they ask for studio, sharp, a colour grade or to stand out)
+Use the **studio-polish** skill: `python3 ../studio-polish/scripts/polish.py <cut video>` for voice and picture clean-up, then `studio` as the first effect over the whole clip, and export with `--look none`.
+
+## 3. Effects (2 to 5 for a 60s clip; fewer is better, unless they ask for lots)
 Use the **effects** skill on the `_cut.mp4` with its `_cut.words.json` timings.
 - One effect per story beat, 1.5 to 4s each, with clean video between them. Good defaults:
   - hook: `spotlight` (with a 1-word glowing `text`) or `backdrop-word`

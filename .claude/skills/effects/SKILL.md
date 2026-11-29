@@ -10,6 +10,7 @@ The user is usually not technical. Keep replies short and friendly, do the work 
 All paths below are relative to this skill's folder (the folder this SKILL.md is in). Use its absolute path in commands.
 
 > **In this repo:** run `bash ../edit-reel/scripts/setup.sh` once instead of the setup below. `scripts/words.py` uses the offline transcriber in `../transcribe` (no Whisper download needed). For a full edit of a raw clip, follow `../edit-reel/SKILL.md`.
+> **Extra effect in this repo:** `studio` (in `scripts/fx_private.py`): you pop off a blurred, dimmed background with a crisp grade. Put it first in the plan over the whole clip. Options and notes are in `../studio-polish/SKILL.md`.
 
 ## 1. First run: set up (once)
 Run `bash scripts/setup.sh`. It prints `READY` when done (the first time takes 1 to 3 minutes).
