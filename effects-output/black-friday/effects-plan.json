@@ -1,0 +1,10 @@
+{"effects": [
+  {"fx": "spotlight", "start": 0.0, "end": 2.6, "text": "Black Friday?", "push": 1.0},
+  {"fx": "reject-stamp", "start": 5.8, "end": 7.6, "text": "SCAM", "y": 0.2, "angle": 8},
+  {"fx": "huge-strike", "start": 9.3, "end": 12.3, "text": "50% OFF", "at": 0.9},
+  {"fx": "apple-toggles", "start": 33.6, "end": 42.6,
+   "text": "Save the price|Check in January|Compare prices", "ticks": "0.6|1.5|7.0"},
+  {"fx": "backdrop-word", "start": 55.2, "end": 57.7, "text": "SAME PRICE"},
+  {"fx": "slow-push", "start": 62.1, "end": 66.1, "zoom": 1.2},
+  {"fx": "reject-stamp", "start": 72.6, "end": 74.2, "text": "0% OFF", "y": 0.2, "angle": -7}
+]}

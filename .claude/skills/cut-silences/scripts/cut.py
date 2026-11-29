@@ -10,6 +10,8 @@ usage: python3 cut.py <video> [options]
   --keep-fillers     keep um / uh / erm (removed by default when the transcript has them)
   --punch 1.1        zoom in on every other cut (classic jump-cut punch-in). 1 = off
   --punch-y 0.38     where the face sits, 0 top .. 1 bottom, for the punch-in centre
+  --beats 4          with --punch: also switch the zoom at sentence and comma breaks at least this many seconds apart,
+                     without cutting anything (for fluent speakers with few pauses). 0 = off
   --out <file>       default <video>_cut.mp4
   --dry-run          only print the plan
 
@@ -74,6 +76,26 @@ def remap(words, keep):
     return out
 
 
+def beat_splits(words, keep, every, fps):
+    """Sentence and clause ends inside the kept pieces, at least `every` seconds apart, snapped to a frame."""
+    out = []
+    for x, y in keep:
+        last = x
+        for w in words:
+            t = round(w['e'] * fps) / fps
+            if w['w'][-1:] in '.?!,' and x < t < y - 1.5 and t - last >= every:
+                out.append(t); last = t
+    return out
+
+
+def split(keep, at):
+    pieces = []
+    for x, y in keep:
+        for t in sorted(t for t in at if x < t < y): pieces.append((x, t)); x = t
+        pieces.append((x, y))
+    return pieces
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('video')
@@ -81,6 +103,7 @@ def main():
     ap.add_argument('--tail', type=float, default=0.14); ap.add_argument('--drop', default='')
     ap.add_argument('--keep-fillers', action='store_true'); ap.add_argument('--punch', type=float, default=1.0)
     ap.add_argument('--punch-y', type=float, default=0.38); ap.add_argument('--out'); ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--beats', type=float, default=0)
     a = ap.parse_args()
     src = os.path.abspath(a.video); base = os.path.splitext(src)[0]
     if not (os.path.exists(base + '.words.json') and os.path.exists(base + '.speech.json')):
@@ -93,12 +116,14 @@ def main():
     total = sum(y - x for x, y in keep)
     print(f'{len(keep)} pieces kept, {dur:.1f}s -> {total:.1f}s ({dur - total:.1f}s of silence and cuts removed)')
     for x, y in keep: print(f'  keep {x:7.2f} - {y:7.2f}')
+    vpieces = split(keep, beat_splits(words, keep, a.beats, fps)) if a.beats > 0 and a.punch > 1.001 else keep
+    if len(vpieces) > len(keep): print(f'  {len(vpieces) - len(keep)} extra punch-in changes at sentence ends')
     if a.dry_run: return
 
     out = os.path.abspath(a.out or base + '_cut.mp4')
     W2, H2 = W - W % 2, H - H % 2
     f = []
-    for i, (x, y) in enumerate(keep):
+    for i, (x, y) in enumerate(vpieces):
         v = f'[0:v]trim=start={x:.3f}:end={y:.3f},setpts=PTS-STARTPTS'
         if a.punch > 1.001 and i % 2 == 1:
             cw, ch = f'trunc(iw/{a.punch}/2)*2', f'trunc(ih/{a.punch}/2)*2'
@@ -106,12 +131,14 @@ def main():
         else:
             v += f',scale={W2}:{H2}'
         f.append(v + f',setsar=1,fps={fps:.3f}[v{i}]')
+    for i, (x, y) in enumerate(keep):
         if has_audio:
             d = y - x; fd = min(0.012, d / 4)
             f.append(f'[0:a]atrim=start={x:.3f}:end={y:.3f},asetpts=PTS-STARTPTS,afade=t=in:d={fd:.3f},'
                      f'afade=t=out:st={d - fd:.3f}:d={fd:.3f}[a{i}]')
-    pairs = ''.join(f'[v{i}]' + (f'[a{i}]' if has_audio else '') for i in range(len(keep)))
-    f.append(f'{pairs}concat=n={len(keep)}:v=1:a={1 if has_audio else 0}[v]' + ('[a]' if has_audio else ''))
+    # video and audio are joined separately: beat splits change the zoom but never touch the sound
+    f.append(''.join(f'[v{i}]' for i in range(len(vpieces))) + f'concat=n={len(vpieces)}:v=1:a=0[v]')
+    if has_audio: f.append(''.join(f'[a{i}]' for i in range(len(keep))) + f'concat=n={len(keep)}:v=0:a=1[a]')
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as fs: fs.write(';\n'.join(f)); script = fs.name
     cmd = ['ffmpeg', '-v', 'error', '-stats', '-y', '-i', src, '-filter_complex_script', script, '-map', '[v]']
     if has_audio: cmd += ['-map', '[a]', '-c:a', 'aac', '-b:a', '192k']
