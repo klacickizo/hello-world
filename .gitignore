@@ -1,0 +1,4 @@
+# Video skills: installed per machine by .claude/skills/edit-reel/scripts/setup.sh
+.claude/skills/*/.venv/
+.claude/skills/*/node_modules/
+__pycache__/
