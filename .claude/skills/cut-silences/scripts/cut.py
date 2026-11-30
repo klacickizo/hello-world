@@ -71,9 +71,9 @@ def plan(words, speech, dur, a):
 def remap(words, keep):
     out, t = [], 0.0
     for x, y in keep:
-        for w in words:
-            if w['s'] >= x - 1e-3 and w['e'] <= y + 1e-3:
-                out.append({**w, 's': round(t + w['s'] - x, 2), 'e': round(t + w['e'] - x, 2)})
+        for w in words:  # a word belongs to the piece that holds its middle; its edges are clamped to the piece
+            if x <= (w['s'] + w['e']) / 2 < y:
+                out.append({**w, 's': round(t + max(w['s'], x) - x, 2), 'e': round(t + min(w['e'], y) - x, 2)})
         t += y - x
     return out
 
