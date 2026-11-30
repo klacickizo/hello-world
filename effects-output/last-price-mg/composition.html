@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.72);
+        --green: #2bd576;
+        --amber: #ffc83d;
+        --red: #ff4d4d;
+        --glass: rgba(12, 14, 20, 0.74);
+        --line: rgba(255, 255, 255, 0.14);
+        --font-display: "Archivo Black", sans-serif;
+        --font-ui: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-ui); color: var(--ink); }
+      #base { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      /* every graphic lives in the top band, above the head (0 to 690 px) */
+      .scene { position: absolute; left: 0; top: 0; width: 1080px; height: 700px; z-index: 10; }
+      .band { position: absolute; left: 90px; right: 90px; top: 175px; height: 530px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .glass { background: var(--glass); border: 1.5px solid var(--line); border-radius: 40px; backdrop-filter: blur(20px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+      .display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.95; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55); }
+      .kicker { font-weight: 700; font-size: 34px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+      .pill { display: inline-block; padding: 10px 34px 16px; border-radius: 28px; }
+      .word { display: inline-block; }
+
+      /* 1 hook */
+      #s1 .l1 { font-size: 98px; white-space: nowrap; text-align: center; }
+      #s1 .l2 { font-size: 104px; margin-top: 18px; background: var(--green); color: #07140c; text-shadow: none; }
+      #s1 .l3 { margin-top: 34px; font-size: 40px; font-weight: 700; color: var(--ink); background: rgba(8,10,14,.72); padding: 12px 28px; border-radius: 22px; }
+      #s1 .l3 b { color: var(--green); }
+
+      /* 2 price tag */
+      #s2 .tagwrap { position: relative; width: 640px; height: 520px; transform: scale(0.82); }
+      #s2 svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      #s2 .tagtext { position: absolute; left: 0; width: 640px; top: 258px; text-align: center; color: #07140c; }
+      #s2 .tagtext .a { font-family: var(--font-display); font-size: 92px; line-height: 0.95; }
+      #s2 .tagtext .b { font-weight: 900; font-size: 30px; letter-spacing: 0.24em; margin-top: 12px; }
+
+      /* 3 budget -> scope */
+      #s3 .row { display: flex; align-items: center; gap: 26px; }
+      #s3 .box { padding: 34px 38px; text-align: center; min-width: 330px; }
+      #s3 .box .k { font-size: 28px; font-weight: 700; letter-spacing: .16em; color: var(--muted); }
+      #s3 .box .v { font-family: var(--font-display); font-size: 64px; margin-top: 8px; }
+      #s3 .arrow { width: 150px; height: 60px; overflow: visible; }
+      #s3 .sub { margin-top: 36px; font-size: 40px; font-weight: 700; background: rgba(8,10,14,.72); padding: 12px 28px; border-radius: 22px; }
+
+      /* 4 count-up */
+      #s4 .card { padding: 46px 70px 50px; text-align: center; }
+      #s4 .num { font-family: var(--font-display); font-size: 150px; line-height: 1; color: var(--green); font-variant-numeric: tabular-nums; }
+      #s4 .per { font-size: 46px; font-weight: 900; margin-top: 12px; }
+
+      /* 5 bars */
+      #s5 .card { width: 880px; padding: 46px 54px; }
+      #s5 .bar { margin-top: 30px; }
+      #s5 .bar .lab { display: flex; justify-content: space-between; font-size: 36px; font-weight: 700; }
+      #s5 .bar .lab span:last-child { font-family: var(--font-display); font-weight: 400; }
+      #s5 .track { margin-top: 14px; height: 46px; border-radius: 23px; background: rgba(255,255,255,.1); overflow: hidden; }
+      #s5 .fill { height: 100%; border-radius: 23px; transform-origin: left center; }
+      #s5 .gap { margin-top: 30px; text-align: center; font-size: 34px; font-weight: 900; color: var(--amber); letter-spacing: .06em; }
+
+      /* 6 notifications */
+      #s6 .stack { width: 880px; display: flex; flex-direction: column; gap: 26px; }
+      #s6 .note { display: flex; gap: 26px; align-items: center; padding: 28px 32px; border-radius: 34px; background: rgba(245, 245, 247, 0.93); color: #111; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+      #s6 .icon { flex: none; width: 92px; height: 92px; border-radius: 22px; display: grid; place-items: center; font-family: var(--font-display); font-size: 48px; color: #fff; }
+      #s6 .t { font-size: 30px; font-weight: 700; display: flex; justify-content: space-between; color: #222; }
+      #s6 .t span:last-child { font-weight: 400; color: #555; font-size: 28px; }
+      #s6 .b { font-size: 38px; font-weight: 400; margin-top: 4px; }
+
+      /* 7 basic tier */
+      #s7 .card { width: 820px; padding: 40px 50px 44px; }
+      #s7 .head { display: flex; justify-content: space-between; align-items: center; }
+      #s7 .head .display { font-size: 52px; text-shadow: none; }
+      #s7 .chip { font-size: 30px; font-weight: 900; letter-spacing: .12em; padding: 10px 20px; border-radius: 18px; background: var(--green); color: #07140c; }
+      #s7 .item { position: relative; display: flex; align-items: center; gap: 22px; font-size: 40px; font-weight: 700; margin-top: 24px; }
+      #s7 .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #07140c; background: var(--green); }
+      #s7 .strike { position: absolute; left: 66px; top: 50%; height: 6px; width: 400px; background: var(--red); border-radius: 3px; transform-origin: left center; }
+
+      /* 8 simple */
+      #s8 .row { display: flex; align-items: center; gap: 30px; }
+      #s8 .display { font-size: 150px; }
+      #s8 svg { width: 150px; height: 150px; }
+
+      /* 9 service business */
+      #s9 .l1 { font-size: 40px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; background: rgba(0,0,0,.55); padding: 12px 26px; border-radius: 20px; }
+      #s9 .l2 { margin-top: 28px; font-size: 118px; text-align: center; }
+      #s9 .l2 .hl { color: var(--green); }
+
+      /* 10 the rule */
+      #s10 .card { width: 860px; padding: 40px 56px; }
+      #s10 .rule { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; }
+      #s10 .rule .display { font-size: 74px; text-shadow: none; }
+      #s10 .mark { width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 58px; color: #fff; }
+      #s10 .div { height: 2px; background: var(--line); margin: 8px 0; }
+
+      /* 11 follow */
+      #s11 .l1 { font-size: 46px; font-weight: 900; background: rgba(8,10,14,.72); padding: 12px 30px; border-radius: 22px; }
+      #s11 .btn { position: relative; margin-top: 34px; padding: 30px 70px; border-radius: 60px; font-family: var(--font-display); font-size: 70px; text-transform: uppercase; color: #fff; background: #ff2d55; box-shadow: 0 18px 50px rgba(255, 45, 85, .45); }
+      #s11 .ring { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 6px solid #fff; opacity: 0; }
+      #s11 .cur { position: absolute; width: 90px; height: 90px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="56.36" data-width="1080" data-height="1920">
+      <video id="base" class="clip" data-start="0" data-duration="56.36" data-track-index="0" src="assets/base.mp4" playsinline data-has-audio="true"></video>
+
+      <div id="s1" class="scene clip" data-start="0.05" data-duration="4.35" data-track-index="1">
+        <div class="band">
+          <div class="display l1"><span class="word">Don't</span> <span class="word">reduce</span></div>
+          <div class="display l2 pill"><span class="word">your price</span></div>
+          <div class="l3">…unless you're <b>dropping the scope</b></div>
+        </div>
+      </div>
+
+      <div id="s2" class="scene clip" data-start="4.42" data-duration="2.6" data-track-index="1">
+        <div class="band">
+          <div class="tagwrap">
+            <svg width="640" height="520" viewBox="0 0 640 520">
+              <line class="string" x1="320" y1="-120" x2="320" y2="150" stroke="#fff" stroke-width="6" stroke-linecap="round" />
+              <path class="tag" d="M320 120 L520 230 L520 470 Q520 500 490 500 L150 500 Q120 500 120 470 L120 230 Z" fill="#2bd576" stroke="#0d3b22" stroke-width="6" />
+              <circle cx="320" cy="200" r="22" fill="#0b0d12" />
+            </svg>
+            <div class="tagtext"><div class="a">Last<br />price</div><div class="b">NO DISCOUNT</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s3" class="scene clip" data-start="9.5" data-duration="4.95" data-track-index="1">
+        <div class="band">
+          <div class="row">
+            <div class="box glass b1"><div class="k">YOUR</div><div class="v">BUDGET</div></div>
+            <svg class="arrow" viewBox="0 0 150 60"><path class="ap" d="M6 30 H128 M104 8 L132 30 L104 52" fill="none" stroke="#2bd576" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div class="box glass b2"><div class="k">YOUR</div><div class="v" style="color: var(--green)">SCOPE</div></div>
+          </div>
+          <div class="sub">We scope <b style="color: var(--green)">down</b> to fit</div>
+        </div>
+      </div>
+
+      <div id="s4" class="scene clip" data-start="16.7" data-duration="4.75" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="kicker">Lowest tier</div>
+            <div class="num"><span id="count">₦0</span></div>
+            <div class="per">per month</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s5" class="scene clip" data-start="21.45" data-duration="4.45" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="kicker" style="text-align:center">Price vs budget</div>
+            <div class="bar"><div class="lab"><span>My price</span><span style="color:var(--green)">₦500K</span></div><div class="track"><div class="fill f1" style="background: var(--green)"></div></div></div>
+            <div class="bar"><div class="lab"><span>Your budget</span><span style="color:var(--amber)">₦300–400K</span></div><div class="track"><div class="fill f2" style="background: var(--amber)"></div></div></div>
+            <div class="gap">GAP: ₦100–200K</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="25.9" data-duration="5.75" data-track-index="1">
+        <div class="band">
+          <div class="stack">
+            <div class="note n1"><div class="icon" style="background:#2bd576">₦</div><div style="flex:1"><div class="t"><span>You</span><span>now</span></div><div class="b">This tier is ₦500K a month.</div></div></div>
+            <div class="note n2"><div class="icon" style="background:#5b8cff">C</div><div style="flex:1"><div class="t"><span>Client</span><span>now</span></div><div class="b">That's above my budget…</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s7" class="scene clip" data-start="33.6" data-duration="8.4" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="head"><div class="display">Basic tier</div><div class="chip">IN BUDGET</div></div>
+            <div class="item i1"><div class="dot">✓</div>Strategy session</div>
+            <div class="item i2"><div class="dot">✓</div>Content plan</div>
+            <div class="item i3"><div class="dot d3">✓</div>Paid ads<div class="strike s3"></div></div>
+            <div class="item i4"><div class="dot d4">✓</div>Weekly reports<div class="strike s4"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s8" class="scene clip" data-start="42.05" data-duration="1.35" data-track-index="1">
+        <div class="band">
+          <div class="row">
+            <div class="display">Simple.</div>
+            <svg viewBox="0 0 150 150"><circle class="cc" cx="75" cy="75" r="64" fill="none" stroke="#2bd576" stroke-width="12" /><path class="ck" d="M44 78 L66 100 L108 54" fill="none" stroke="#2bd576" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="s9" class="scene clip" data-start="45.6" data-duration="3.2" data-track-index="1">
+        <div class="band">
+          <div class="l1">Service business?</div>
+          <div class="display l2"><span class="word">Work</span> <span class="word">within</span><br /><span class="word hl">your price</span></div>
+        </div>
+      </div>
+
+      <div id="s10" class="scene clip" data-start="48.8" data-duration="4.6" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="rule r1"><div class="display">Lower price</div><div class="mark m1" style="background: var(--red)">✕</div></div>
+            <div class="div"></div>
+            <div class="rule r2"><div class="display">Less scope</div><div class="mark m2" style="background: var(--green)">✓</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s11" class="scene clip" data-start="53.45" data-duration="2.91" data-track-index="1">
+        <div class="band">
+          <div class="l1">More business tips?</div>
+          <div class="btn"><span class="lbl">+ Follow</span><div class="ring"></div></div>
+          <svg class="cur" viewBox="0 0 24 24" style="left: 640px; top: 470px"><path d="M4 2 L4 20 L9 15.5 L12.5 22 L15.5 20.5 L12 14 L19 14 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", OUT = "power2.in";
+      // a scene leaves just before its clip ends
+      const leave = (sel, at) => tl.to(sel, { opacity: 0, y: -40, filter: "blur(10px)", duration: 0.28, ease: OUT }, at);
+
+      // 1 hook: words slam in on "Do not reduce your price", the condition fades up on "except"
+      tl.fromTo("#s1 .l1 .word", { opacity: 0, scale: 2.2, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "back.out(2)", stagger: 0.5 }, 0.1);
+      tl.fromTo("#s1 .l2", { opacity: 0, scale: 0.4, rotation: -6 }, { opacity: 1, scale: 1, rotation: -2, duration: 0.45, ease: "back.out(2.4)" }, 1.08);
+      tl.fromTo("#s1 .band", { x: 0 }, { keyframes: [{ x: -14, duration: 0.04 }, { x: 12, duration: 0.04 }, { x: -6, duration: 0.04 }, { x: 0, duration: 0.05 }] }, 1.12);
+      tl.fromTo("#s1 .l3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 2.6);
+      leave("#s1 .band", 4.1);
+
+      // 2 price tag swings down on its string on "my price", settles, then the label punches
+      tl.fromTo("#s2 .tagwrap", { y: -520, rotation: 24, transformOrigin: "50% -20%" }, { y: 0, rotation: 0, duration: 1.1, ease: "elastic.out(1, 0.45)" }, 4.45);
+      tl.fromTo("#s2 .tagtext .b", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 5.95);
+      leave("#s2 .tagwrap", 6.72);
+
+      // 3 budget -> scope: boxes pop on "budget" and "scope", the arrow draws between them
+      tl.fromTo("#s3 .b1", { opacity: 0, x: -80, scale: 0.8 }, { opacity: 1, x: 0, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 10.35);
+      tl.fromTo("#s3 .ap", { strokeDasharray: 260, strokeDashoffset: 260 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, 11.5);
+      tl.fromTo("#s3 .b2", { opacity: 0, x: 80, scale: 0.8 }, { opacity: 1, x: 0, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 11.8);
+      tl.fromTo("#s3 .sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 12.3);
+      leave("#s3 .band", 14.15);
+
+      // 4 count-up that lands on ₦500,000 as he says it, "per month" on "Monthly"
+      tl.fromTo("#s4 .card", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: IN }, 16.8);
+      const n = { v: 0 }, el = document.getElementById("count");
+      tl.to(n, { v: 500000, duration: 1.6, ease: "power3.out", onUpdate: () => { el.textContent = "₦" + (Math.round(n.v / 1000) * 1000).toLocaleString("en-US"); } }, 18.2);
+      tl.fromTo("#s4 .num", { scale: 1 }, { scale: 1.12, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" }, 19.8);
+      tl.fromTo("#s4 .per", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, 20.6);
+      leave("#s4 .card", 21.15);
+
+      // 5 price vs budget bars, the budget bar grows as he says the numbers, the gap label lands after
+      tl.fromTo("#s5 .card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 21.5);
+      tl.fromTo("#s5 .f1", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out" }, 21.75);
+      tl.fromTo("#s5 .f2", { scaleX: 0 }, { scaleX: 0.7, duration: 1.4, ease: "power3.out" }, 22.6);
+      tl.fromTo("#s5 .gap", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 24.6);
+      leave("#s5 .card", 25.6);
+
+      // 6 the price message, then the client's reply on "not within your budget"
+      tl.fromTo("#s6 .n1", { opacity: 0, y: -120, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 27.9);
+      tl.fromTo("#s6 .n2", { opacity: 0, y: -120, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 30.2);
+      leave("#s6 .stack", 31.35);
+
+      // 7 basic tier list builds, two items get dropped on "I'll have to drop", the chip confirms on "basic tier"
+      tl.fromTo("#s7 .card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 33.7);
+      tl.fromTo("#s7 .head .chip", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 40.9);
+      tl.fromTo("#s7 .item", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: IN, stagger: 0.28 }, 34.0);
+      tl.fromTo(["#s7 .s3", "#s7 .s4"], { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out", stagger: 0.25 }, 37.1);
+      tl.to(["#s7 .i3", "#s7 .i4"], { opacity: 0.42, duration: 0.3, stagger: 0.25 }, 37.3);
+      tl.to(["#s7 .d3", "#s7 .d4"], { backgroundColor: "#ff4d4d", duration: 0.2, stagger: 0.25 }, 37.1);
+      leave("#s7 .card", 41.75);
+
+      // 8 "simple." with a check that draws itself
+      tl.fromTo("#s8 .display", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 42.1);
+      tl.fromTo("#s8 .cc", { strokeDasharray: 410, strokeDashoffset: 410 }, { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, 42.3);
+      tl.fromTo("#s8 .ck", { strokeDasharray: 110, strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.25, ease: "power2.out" }, 42.6);
+      leave("#s8 .row", 43.12);
+
+      // 9 service business: kicker, then the rule rises word by word on "Work within your price"
+      tl.fromTo("#s9 .l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, 45.75);
+      tl.fromTo("#s9 .l2 .word", { opacity: 0, y: 70, rotationX: -70 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.4, ease: "back.out(1.8)", stagger: 0.2 }, 47.1);
+      leave("#s9 .band", 48.6);
+
+      // 10 the rule: lower price gets an X on "reduce your price", less scope gets the check on "dropping the scope"
+      tl.fromTo("#s10 .card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 48.9);
+      tl.fromTo("#s10 .r1 .display", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: IN }, 49.2);
+      tl.fromTo("#s10 .m1", { opacity: 0, scale: 0, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.4)" }, 49.8);
+      tl.fromTo("#s10 .r2 .display", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: IN }, 51.9);
+      tl.fromTo("#s10 .m2", { opacity: 0, scale: 0, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.4)" }, 52.4);
+      leave("#s10 .card", 53.1);
+
+      // 11 follow button, the cursor taps it and it flips to Following
+      tl.fromTo("#s11 .l1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, 53.5);
+      tl.fromTo("#s11 .btn", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 53.7);
+      tl.fromTo("#s11 .cur", { opacity: 0, x: 260, y: 200 }, { opacity: 1, x: 0, y: 0, duration: 0.55, ease: "power3.out" }, 54.35);
+      tl.to("#s11 .btn", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 54.95);
+      tl.fromTo("#s11 .ring", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 2.2, duration: 0.5, ease: "power2.out" }, 55.0);
+      tl.to("#s11 .btn", { backgroundColor: "#2bd576", duration: 0.15 }, 55.0);
+      tl.set("#s11 .lbl", { textContent: "✓ Following" }, 55.02);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
