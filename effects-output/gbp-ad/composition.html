@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.7);
+        --green: #2bd576;
+        --amber: #ffc83d;
+        --red: #ff4d4d;
+        --blue: #4c8dff;
+        --glass: rgba(12, 14, 20, 0.8);
+        --line: rgba(255, 255, 255, 0.14);
+        --font-display: "Archivo Black", sans-serif;
+        --font-ui: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-ui); color: var(--ink); }
+      #base { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      /* the square video sits at 600-1680; every graphic lives in the band above it */
+      .scene { position: absolute; left: 0; top: 0; width: 1080px; height: 640px; z-index: 10; }
+      .band { position: absolute; left: 80px; right: 80px; top: 165px; height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .glass { background: var(--glass); border: 1.5px solid var(--line); border-radius: 36px; backdrop-filter: blur(20px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+      .display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.95; text-align: center; }
+      .kicker { font-weight: 900; font-size: 32px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-align: center; }
+      .w { display: inline-block; }
+
+      #s1 .k { font-size: 40px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+      #s1 .big { font-size: 106px; margin-top: 14px; white-space: nowrap; }
+
+      #s2 .num { font-family: var(--font-display); font-size: 200px; line-height: 1; color: var(--green); font-variant-numeric: tabular-nums; }
+      #s2 .sub { margin-top: 10px; font-size: 44px; font-weight: 900; text-align: center; }
+      #s2 .sub b { color: var(--green); }
+
+      #s3 .logo { font-family: var(--font-ui); font-weight: 900; font-size: 64px; letter-spacing: -0.02em; margin-bottom: 26px; }
+      #s3 .bar { width: 900px; height: 116px; border-radius: 58px; background: #fff; color: #202124; display: flex; align-items: center; padding: 0 40px; gap: 24px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+      #s3 .q { font-size: 46px; font-weight: 500; white-space: nowrap; overflow: hidden; flex: 1; }
+      #s3 .caret { width: 4px; height: 54px; background: #1a73e8; }
+      #s3 .mag { width: 46px; height: 46px; flex: none; }
+
+      #s4 .card { width: 900px; padding: 30px 40px 34px; }
+      #s4 .res { display: flex; align-items: center; gap: 22px; padding: 14px 0; border-bottom: 1.5px solid var(--line); }
+      #s4 .res:last-child { border-bottom: none; }
+      #s4 .pin { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 30px; flex: none; }
+      #s4 .nm { font-size: 36px; font-weight: 700; flex: 1; }
+      #s4 .st { font-size: 30px; font-weight: 700; color: var(--amber); }
+      #s4 .you .nm { color: var(--red); }
+
+      #s5 .display { font-size: 150px; }
+      #s5 .display .z { color: var(--red); }
+      #s5 svg { width: 130px; height: 130px; margin-top: 10px; }
+
+      #s6 .card { width: 900px; padding: 30px 44px 34px; }
+      #s6 .head { display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 34px; }
+      #s6 .row { margin-top: 20px; }
+      #s6 .lab { font-size: 32px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+      #s6 .pair { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px 18px; margin-top: 10px; }
+      #s6 .who { font-size: 28px; font-weight: 700; color: var(--muted); }
+      #s6 .track { height: 22px; border-radius: 11px; background: rgba(255,255,255,.1); overflow: hidden; }
+      #s6 .fill { height: 100%; border-radius: 11px; transform-origin: left center; }
+
+      #s7 .row { display: flex; align-items: center; gap: 30px; }
+      #s7 .display { font-size: 104px; }
+      #s7 svg { width: 130px; height: 70px; overflow: visible; }
+      #s7 .chart { margin-top: 20px; width: 700px; height: 120px; overflow: visible; }
+
+      #s8 .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; width: 900px; }
+      #s8 .chip { font-family: var(--font-display); font-size: 52px; padding: 20px 36px; border-radius: 26px; background: var(--glass); border: 2px solid var(--line); }
+      #s8 .chip:nth-child(1) { color: var(--green); } #s8 .chip:nth-child(2) { color: var(--amber); }
+      #s8 .chip:nth-child(3) { color: var(--blue); } #s8 .chip:nth-child(4) { color: #ff7ab6; }
+      #s8 .k { margin-bottom: 26px; }
+
+      #s9 .l1 { font-size: 74px; }
+      #s9 .l2 { font-size: 132px; margin-top: 12px; color: var(--green); }
+
+      #s10 .card { width: 880px; padding: 30px 46px 32px; }
+      #s10 .t { font-family: var(--font-display); font-size: 40px; margin-bottom: 6px; }
+      #s10 .it { display: flex; align-items: center; gap: 20px; font-size: 36px; font-weight: 700; margin-top: 14px; }
+      #s10 .dot { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #07140c; background: var(--green); flex: none; }
+      #s10 .bad .dot { background: var(--red); color: #fff; }
+      #s10 .bad { color: var(--red); }
+
+      #s11 .display { font-size: 120px; line-height: 1.02; }
+      #s11 .display .g { color: var(--green); }
+      #s11 .k { margin-bottom: 18px; }
+
+      #s12 .phone { width: 760px; padding: 30px 34px; }
+      #s12 .top { display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 700; padding-bottom: 20px; border-bottom: 1.5px solid var(--line); }
+      #s12 .av { width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, #ff7a00, #ff2d55, #7a2dff); }
+      #s12 .msgs { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; padding-top: 22px; }
+      #s12 .bub { font-family: var(--font-display); font-size: 72px; padding: 16px 46px; border-radius: 40px; background: linear-gradient(135deg, #7a2dff, #3a7bff); }
+      #s12 .seen { font-size: 28px; color: var(--muted); font-weight: 700; }
+      #s12 .typing { align-self: flex-start; display: flex; gap: 10px; padding: 18px 26px; border-radius: 30px; background: rgba(255,255,255,.12); }
+      #s12 .typing i { width: 14px; height: 14px; border-radius: 50%; background: #fff; display: block; }
+
+      #s13 .card { width: 860px; padding: 34px 46px 36px; text-align: center; }
+      #s13 .badge { display: inline-block; font-family: var(--font-display); font-size: 70px; color: #07140c; background: var(--green); padding: 8px 34px 14px; border-radius: 24px; transform: rotate(-3deg); }
+      #s13 .scan { margin-top: 28px; text-align: left; font-size: 32px; font-weight: 700; display: flex; justify-content: space-between; }
+      #s13 .track { margin-top: 12px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.1); overflow: hidden; }
+      #s13 .fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), #8affc1); transform-origin: left center; }
+
+      #s14 .row { display: flex; gap: 22px; }
+      #s14 .stat { width: 284px; padding: 28px 10px 30px; text-align: center; }
+      #s14 .ar { font-family: var(--font-display); font-size: 84px; color: var(--green); line-height: 1; }
+      #s14 .nm { font-size: 34px; font-weight: 900; margin-top: 18px; text-transform: uppercase; letter-spacing: .04em; }
+
+      #s15 .l1 { font-size: 46px; font-weight: 900; background: rgba(8,10,14,.72); padding: 12px 30px; border-radius: 22px; }
+      #s15 .btn { position: relative; margin-top: 30px; padding: 30px 64px; border-radius: 60px; font-family: var(--font-display); font-size: 68px; color: #fff; background: linear-gradient(135deg, #7a2dff, #ff2d55); box-shadow: 0 18px 50px rgba(255, 45, 85, .45); white-space: nowrap; }
+      #s15 .ring { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 6px solid #fff; opacity: 0; }
+      #s15 .cur { position: absolute; width: 90px; height: 90px; left: 660px; top: 330px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="80.76" data-width="1080" data-height="1920">
+      <video id="base" class="clip" data-start="0" data-duration="80.76" data-track-index="0" src="assets/base.mp4" playsinline data-has-audio="true"></video>
+
+      <div id="s1" class="scene clip" data-start="0.05" data-duration="1.95" data-track-index="1">
+        <div class="band"><div class="k">Your customers</div><div class="display big"><span class="w">can't</span> <span class="w">see</span> <span class="w you">you</span></div></div>
+      </div>
+
+      <div id="s2" class="scene clip" data-start="2.0" data-duration="4.75" data-track-index="1">
+        <div class="band"><div class="num" id="pct">0%</div><div class="sub">of people <b>search Google</b><br />before they buy</div></div>
+      </div>
+
+      <div id="s3" class="scene clip" data-start="6.75" data-duration="6.8" data-track-index="1">
+        <div class="band">
+          <div class="logo"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>
+          <div class="bar">
+            <svg class="mag" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#5f6368" stroke-width="2.6" /><line x1="15.5" y1="15.5" x2="22" y2="22" stroke="#5f6368" stroke-width="2.6" stroke-linecap="round" /></svg>
+            <div class="q" id="q"></div><div class="caret"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s4" class="scene clip" data-start="13.55" data-duration="9.7" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="kicker" style="text-align:left;margin-bottom:6px">Top results near you</div>
+            <div class="res r1"><div class="pin" style="background:#ea4335">A</div><div class="nm">Nearest shop</div><div class="st">★ 4.1</div></div>
+            <div class="res r2"><div class="pin" style="background:#4285f4">B</div><div class="nm">Another business</div><div class="st">★ 3.9</div></div>
+            <div class="res you"><div class="pin" style="background:#333;color:#999">?</div><div class="nm">Your business: not found</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s5" class="scene clip" data-start="23.28" data-duration="1.3" data-track-index="1">
+        <div class="band"><div class="display">Sales: <span class="z">₦0</span></div></div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="24.6" data-duration="13.35" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="head"><span>THEM</span><span style="color:var(--muted)">vs</span><span style="color:var(--green)">YOU</span></div>
+            <div class="row c1"><div class="lab">Credibility</div><div class="pair"><div class="who">Them</div><div class="track"><div class="fill" style="background:rgba(255,255,255,.55)"></div></div><div class="who">You</div><div class="track"><div class="fill" style="background:var(--green)"></div></div></div></div>
+            <div class="row c2"><div class="lab">Quality</div><div class="pair"><div class="who">Them</div><div class="track"><div class="fill" style="background:rgba(255,255,255,.55)"></div></div><div class="who">You</div><div class="track"><div class="fill" style="background:var(--green)"></div></div></div></div>
+            <div class="row c3"><div class="lab" style="color:var(--amber)">Visibility</div><div class="pair"><div class="who">Them</div><div class="track"><div class="fill" style="background:var(--amber)"></div></div><div class="who">You</div><div class="track"><div class="fill" style="background:var(--red)"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s7" class="scene clip" data-start="37.98" data-duration="2.17" data-track-index="1">
+        <div class="band">
+          <div class="row"><div class="display a">Seen</div><svg viewBox="0 0 130 70"><path class="ap" d="M6 35 H108 M86 12 L112 35 L86 58" fill="none" stroke="#2bd576" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></svg><div class="display b" style="color:var(--green)">Sales</div></div>
+          <svg class="chart" viewBox="0 0 700 120"><path class="cl" d="M10 110 L140 92 L260 98 L380 64 L500 52 L620 18 L690 8" fill="none" stroke="#2bd576" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+
+      <div id="s8" class="scene clip" data-start="40.15" data-duration="4.05" data-track-index="1">
+        <div class="band"><div class="kicker k">You might be a…</div><div class="grid"><div class="chip">Plumber</div><div class="chip">Tailor</div><div class="chip">Mechanic</div><div class="chip">Electrician</div></div></div>
+      </div>
+
+      <div id="s9" class="scene clip" data-start="44.22" data-duration="2.15" data-track-index="1">
+        <div class="band"><div class="display l1"><span class="w">Your</span> <span class="w">business</span> <span class="w">needs</span></div><div class="display l2">Visibility</div></div>
+      </div>
+
+      <div id="s10" class="scene clip" data-start="46.4" data-duration="10.5" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="t">Not enough on its own:</div>
+            <div class="it i1"><div class="dot">✓</div>A shop down the road</div>
+            <div class="it i2"><div class="dot">✓</div>The finest signboard</div>
+            <div class="it i3"><div class="dot">✓</div>The best staff</div>
+            <div class="it i4"><div class="dot">✓</div>Top-notch services</div>
+            <div class="it bad i5"><div class="dot">✕</div>Visible on Google</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s11" class="scene clip" data-start="56.9" data-duration="5.1" data-track-index="1">
+        <div class="band"><div class="kicker k">Customers search for you</div><div class="display"><span class="w">Every.</span> <span class="w">Single.</span><br /><span class="w g">Day.</span></div></div>
+      </div>
+
+      <div id="s12" class="scene clip" data-start="62.0" data-duration="2.85" data-track-index="1">
+        <div class="band">
+          <div class="phone glass">
+            <div class="top"><div class="av"></div>Send a DM</div>
+            <div class="msgs"><div class="typing"><i></i><i></i><i></i></div><div class="bub">GBP</div><div class="seen">Sent</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s13" class="scene clip" data-start="64.88" data-duration="5.95" data-track-index="1">
+        <div class="band">
+          <div class="card glass">
+            <div class="badge">Free audit</div>
+            <div class="scan"><span id="scanlab">Checking your Google visibility…</span><span id="scanpct">0%</span></div>
+            <div class="track"><div class="fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s14" class="scene clip" data-start="70.88" data-duration="7.05" data-track-index="1">
+        <div class="band"><div class="kicker k" style="margin-bottom:24px">I'll help you get more</div><div class="row"><div class="stat glass s1"><div class="ar">↑</div><div class="nm">Visibility</div></div><div class="stat glass s2"><div class="ar">↑</div><div class="nm">Customers</div></div><div class="stat glass s3"><div class="ar">↑</div><div class="nm">Sales</div></div></div></div>
+      </div>
+
+      <div id="s15" class="scene clip" data-start="77.95" data-duration="2.81" data-track-index="1">
+        <div class="band">
+          <div class="l1">Let's fix your problem</div>
+          <div class="btn"><span class="lbl">DM "GBP" now</span><div class="ring"></div></div>
+          <svg class="cur" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15.5 L12.5 22 L15.5 20.5 L12 14 L19 14 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", OUT = "power2.in";
+      const leave = (sel, at) => tl.to(sel, { opacity: 0, y: -40, filter: "blur(10px)", duration: 0.26, ease: OUT }, at);
+      const card = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: IN }, at);
+      const popIn = (sel, at, s = 0.4) => tl.fromTo(sel, { opacity: 0, scale: s }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(2.2)" }, at);
+      const typeText = (el, text, at, dur) => { const o = { n: 0 }; tl.set(o, { n: 0 }, at); tl.to(o, { n: text.length, duration: dur, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, at); };
+
+      // 1 hook: "can't see you" slams in, then "you" fades away to nearly invisible
+      tl.fromTo("#s1 .k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 0.1);
+      tl.fromTo("#s1 .big .w", { opacity: 0, scale: 2, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.26, ease: "back.out(2)", stagger: 0.14 }, 0.62);
+      tl.to("#s1 .you", { opacity: 0.18, filter: "blur(6px)", duration: 0.35 }, 1.4);
+      leave("#s1 .band", 1.82);
+
+      // 2 80% count-up
+      tl.fromTo("#s2 .band", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: IN }, 2.02);
+      const p = { v: 0 }, pe = document.getElementById("pct");
+      tl.to(p, { v: 80, duration: 1.1, ease: "power3.out", onUpdate: () => { pe.textContent = Math.round(p.v) + "%"; } }, 2.05);
+      tl.fromTo("#s2 .num", { scale: 1 }, { scale: 1.1, duration: 0.14, yoyo: true, repeat: 1 }, 3.15);
+      tl.fromTo("#s2 .sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, 2.6);
+      tl.to("#s2 .sub b", { color: "#2bd576", scale: 1.06, duration: 0.2 }, 6.1);
+      leave("#s2 .band", 6.48);
+
+      // 3 Google search bar, each query typed as he says it
+      card("#s3 .band", 6.8);
+      const qe = document.getElementById("q");
+      [["baker near me", 7.13, 0.7], ["electrician near me", 8.01, 0.75], ["plumber near me", 9.05, 0.6], ["best cake in Benin City", 9.93, 1.15], ["best kilishi spots in Lagos", 11.45, 1.35]]
+        .forEach(([t, at, d]) => typeText(qe, t, at, d));
+      tl.fromTo("#s3 .caret", { opacity: 1 }, { opacity: 0, duration: 0.25, yoyo: true, repeat: 23, ease: "steps(1)" }, 6.8);
+      leave("#s3 .band", 13.28);
+
+      // 4 search results build, then "your business: not found" on "not you"
+      card("#s4 .card", 13.62);
+      tl.fromTo(["#s4 .r1", "#s4 .r2"], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: IN, stagger: 0.5 }, 14.2);
+      tl.fromTo("#s4 .you", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: IN }, 21.55);
+      tl.fromTo("#s4 .you", { x: 0 }, { keyframes: [{ x: -12, duration: 0.05 }, { x: 10, duration: 0.05 }, { x: -6, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 22.3);
+      leave("#s4 .card", 23.02);
+
+      // 5 sales: ₦0
+      popIn("#s5 .display", 23.32, 1.8);
+      leave("#s5 .band", 24.3);
+
+      // 6 them vs you: you win credibility and quality, they win visibility
+      card("#s6 .card", 24.65);
+      const bars = (row, them, you, at) => {
+        tl.fromTo(row, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, at);
+        tl.fromTo(row + " .track:nth-of-type(2) .fill", { scaleX: 0 }, { scaleX: them, duration: 0.8, ease: IN }, at + 0.15);
+        tl.fromTo(row + " .track:nth-of-type(4) .fill", { scaleX: 0 }, { scaleX: you, duration: 0.8, ease: IN }, at + 0.3);
+      };
+      tl.set(["#s6 .c1", "#s6 .c2", "#s6 .c3"], { opacity: 0 }, 24.6);
+      bars("#s6 .c1", 0.35, 0.92, 29.1);
+      bars("#s6 .c2", 0.4, 0.95, 32.3);
+      bars("#s6 .c3", 0.95, 0.14, 34.8);
+      leave("#s6 .card", 37.65);
+
+      // 7 seen -> sales, a growth line draws
+      popIn("#s7 .a", 38.0);
+      tl.fromTo("#s7 .ap", { strokeDasharray: 230, strokeDashoffset: 230 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.inOut" }, 38.4);
+      popIn("#s7 .b", 38.68);
+      tl.fromTo("#s7 .cl", { strokeDasharray: 760, strokeDashoffset: 760 }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.out" }, 38.8);
+      leave("#s7 .band", 39.88);
+
+      // 8 trade chips pop on each word
+      tl.fromTo("#s8 .k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 40.2);
+      [40.6, 41.64, 42.52, 43.32].forEach((at, i) => popIn(`#s8 .chip:nth-child(${i + 1})`, at));
+      leave("#s8 .band", 43.95);
+
+      // 9 your business needs VISIBILITY
+      tl.fromTo("#s9 .l1 .w", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.3, ease: IN, stagger: 0.16 }, 44.26);
+      tl.fromTo("#s9 .l2", { opacity: 0, scaleX: 1.6, scaleY: 0.4 }, { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.45, ease: "back.out(1.8)" }, 45.4);
+      leave("#s9 .band", 46.12);
+
+      // 10 "not enough": ticks on each thing he names, then the cross on "not visible"
+      card("#s10 .card", 46.45);
+      tl.set(["#s10 .i1", "#s10 .i2", "#s10 .i3", "#s10 .i4", "#s10 .i5"], { opacity: 0 }, 46.4);
+      [48.28, 49.64, 50.84, 52.68].forEach((at, i) => tl.fromTo(`#s10 .i${i + 1}`, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.3, ease: IN }, at));
+      tl.fromTo("#s10 .i5", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 55.0);
+      tl.to(["#s10 .i1", "#s10 .i2", "#s10 .i3", "#s10 .i4"], { opacity: 0.45, duration: 0.3 }, 55.1);
+      leave("#s10 .card", 56.62);
+
+      // 11 every. single. day.
+      tl.fromTo("#s11 .k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 56.95);
+      [57.0, 57.32, 57.72].forEach((at, i) => tl.fromTo(`#s11 .w:nth-of-type(${i + 1})`, { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.out" }, at));
+      leave("#s11 .band", 61.72);
+
+      // 12 the DM: typing dots, then "GBP" sends on "the word GBP"
+      card("#s12 .phone", 62.05);
+      tl.fromTo("#s12 .typing i", { y: 0 }, { y: -10, duration: 0.2, yoyo: true, repeat: 5, stagger: 0.08 }, 62.3);
+      tl.to("#s12 .typing", { opacity: 0, scale: 0.6, duration: 0.15 }, 64.0);
+      tl.fromTo("#s12 .bub", { opacity: 0, y: 60, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, 64.12);
+      tl.fromTo("#s12 .seen", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 64.45);
+      tl.set("#s12 .bub", { opacity: 0 }, 62.0);
+      tl.set("#s12 .seen", { opacity: 0 }, 62.0);
+      leave("#s12 .phone", 64.6);
+
+      // 13 free audit badge stamps in, the scan bar fills while he explains
+      card("#s13 .card", 64.92);
+      tl.fromTo("#s13 .badge", { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power4.out" }, 66.1);
+      const sc = { v: 0 }, spe = document.getElementById("scanpct");
+      tl.fromTo("#s13 .fill", { scaleX: 0 }, { scaleX: 1, duration: 3.4, ease: "power1.inOut" }, 66.7);
+      tl.to(sc, { v: 100, duration: 3.4, ease: "power1.inOut", onUpdate: () => { spe.textContent = Math.round(sc.v) + "%"; } }, 66.7);
+      tl.set("#scanlab", { textContent: "Audit ready ✓" }, 70.15);
+      leave("#s13 .card", 70.55);
+
+      // 14 visibility, customers, sales: each card rises on its word with a bouncing arrow
+      tl.fromTo("#s14 .k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 71.5);
+      [[".s1", 73.88], [".s2", 75.24], [".s3", 77.4]].forEach(([s, at]) => {
+        tl.fromTo("#s14 " + s, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.8)" }, at - 0.1);
+        tl.fromTo("#s14 " + s + " .ar", { y: 0 }, { y: -16, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, at + 0.25);
+      });
+      tl.set(["#s14 .s1", "#s14 .s2", "#s14 .s3"], { opacity: 0 }, 70.88);
+      leave("#s14 .band", 77.66);
+
+      // 15 the call to action, tapped
+      tl.fromTo("#s15 .l1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 78.2);
+      popIn("#s15 .btn", 78.0);
+      tl.fromTo("#s15 .cur", { opacity: 0, x: 260, y: 200 }, { opacity: 1, x: 0, y: 0, duration: 0.5, ease: "power3.out" }, 78.6);
+      tl.to("#s15 .btn", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 79.2);
+      tl.fromTo("#s15 .ring", { opacity: 0.9, scale: 0.4 }, { opacity: 0, scale: 2.2, duration: 0.5, ease: "power2.out" }, 79.25);
+      tl.set("#s15 .lbl", { textContent: "✓ Message sent" }, 79.27);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
