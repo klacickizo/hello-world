@@ -12,6 +12,11 @@ Built with the **hyperframes** skills (HeyGen's open-source HTML-to-video engine
 cut-silences → studio-polish (and the effects skill's `studio` look only) → **motion graphics** → **sfx** → captions (`--size 0.8` so they don't compete) → reel-export `--look none`.
 Don't combine with the effects skill's overlays, which fight the graphics for the same space. Camera moves (punch-ins from cut-silences) are fine.
 
+## Square or landscape footage
+Don't letterbox a small square in the middle; it looks cramped. Put the footage's top edge just under the graphics band (y = 600) and scale it up until it reaches the bottom of the frame, cropping the sides evenly. Fill the band behind it with a blurred, darkened copy, and feather only the top edge:
+`[0:v]split[a][b];[a]scale=1920:1920,crop=1080:1920,gblur=sigma=50,eq=brightness=-0.17:saturation=0.75[bg];[b]scale=1320:1320,crop=1080:1320:120:0,format=rgba[fg0];[1:v]format=gray[m];[fg0][m]alphamerge[fg];[bg][fg]overlay=0:600`
+(input 1 is a 1080x1320 mask that fades from black to white over the top 80 px). Captions then sit on the chest at about `--y 76`.
+
 ## Steps
 1. Base video: the graded cut, re-encoded with a keyframe every second, or seeking freezes:
    `ffmpeg -i in.mp4 -c:v libx264 -crf 16 -g 30 -keyint_min 30 -c:a copy <project>/assets/base.mp4`
