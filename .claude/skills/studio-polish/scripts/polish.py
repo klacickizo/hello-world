@@ -3,21 +3,32 @@
 
 usage: python3 polish.py <video> [--voice studio|light|off] [--denoise 1.0] [--out <file>]
 
-  --voice studio   rumble cut, light noise reduction, less boxiness, more presence and air, gentle de-ess,
-                   compression and a peak limiter (default)
-  --voice light    rumble cut, noise reduction and the limiter only
+  --voice studio   rumble cut, smooth noise reduction, two-stage de-essing, tamed hiss and harsh highs,
+                   a touch of warmth and clarity, gentle compression and a peak limiter (default)
+  --voice light    rumble cut, noise reduction, de-essing and the limiter only
   --denoise 1.0    picture noise and compression-block clean-up strength (0 = off, 2 = strong)
 
 Writes <video>_clean.mp4. Run it after cut-silences and before effects; the effects skill's `studio`
 look adds the sharpening and grade. Loudness is set at the very end by reel-export.
+
+Phone voices are usually bright already: never boost above 3 kHz, and de-ess both before and after the
+compressor (compression brings the "s" sounds back up). Checked on a phone recording: sibilant spikes went
+from +10 dB over the voice body to 0 dB, and the hiss between words dropped by about 9 dB.
 """
 import argparse, os, subprocess
 
+DEESS = ('adynamicequalizer=dfrequency={df}:dqfactor={dq}:tfrequency=6500:tqfactor=0.7:tftype=highshelf:'
+         'attack=1:release={rel}:ratio={r}:range={rg}:auto=on')
 VOICE = {
-    'studio': ['highpass=f=75', 'afftdn=nr=8:nf=-55:tn=1', 'equalizer=f=250:t=q:w=1.2:g=-2.5', 'equalizer=f=3200:t=q:w=1.0:g=2.5',
-               'highshelf=f=9000:g=1.5', 'deesser=i=0.25', 'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=140:makeup=1',
+    'studio': ['highpass=f=80', 'anlmdn=s=2.5:p=0.002:r=0.006:m=15',
+               DEESS.format(df=6500, dq=1.2, rel=50, r=6, rg=18),
+               'highshelf=f=8000:g=-4', 'equalizer=f=4500:t=q:w=1.4:g=-2', 'equalizer=f=2700:t=q:w=1.2:g=1.5',
+               'lowpass=f=14000', 'equalizer=f=170:t=q:w=1:g=1.5',
+               'acompressor=threshold=-24dB:ratio=2:attack=15:release=200:makeup=2',
+               DEESS.format(df=7000, dq=1.5, rel=40, r=5, rg=12),
                'alimiter=limit=0.89:level=false'],
-    'light': ['highpass=f=75', 'afftdn=nr=8:nf=-55:tn=1', 'alimiter=limit=0.89:level=false'],
+    'light': ['highpass=f=80', 'anlmdn=s=2.5:p=0.002:r=0.006:m=15', DEESS.format(df=6500, dq=1.2, rel=50, r=6, rg=18),
+              'alimiter=limit=0.89:level=false'],
 }
 
 

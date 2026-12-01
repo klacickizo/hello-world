@@ -14,8 +14,9 @@ The sounds are synthesised with ffmpeg (no downloads, no licences). The video st
 import argparse, json, os, subprocess, tempfile
 
 SOUNDS = {  # ffmpeg lavfi sources, each roughly peak-normalised
-    'whoosh': 'anoisesrc=d=0.42:c=pink:a=0.9:r=48000,highpass=f=350,lowpass=f=4200,afade=t=in:d=0.22:curve=exp,afade=t=out:st=0.22:d=0.2,volume=4.5',
-    'swipe':  'anoisesrc=d=0.22:c=white:a=0.7:r=48000,highpass=f=1200,lowpass=f=7000,afade=t=in:d=0.08,afade=t=out:st=0.08:d=0.14,volume=2.4',
+    # noise-based sounds stay below 2.5-3.5 kHz: higher, they read as hiss on top of the voice's "s" sounds
+    'whoosh': 'anoisesrc=d=0.42:c=brown:a=0.9:r=48000,highpass=f=150,lowpass=f=2500,afade=t=in:d=0.22:curve=exp,afade=t=out:st=0.22:d=0.2,volume=3.5',
+    'swipe':  'anoisesrc=d=0.22:c=pink:a=0.7:r=48000,highpass=f=500,lowpass=f=3500,afade=t=in:d=0.08,afade=t=out:st=0.08:d=0.14,volume=2.0',
     'pop':    "aevalsrc='0.9*sin(2*PI*(480+520*exp(-45*t))*t)*exp(-28*t)':d=0.16:s=48000",
     'ding':   "aevalsrc='0.6*(sin(2*PI*1318*t)+0.45*sin(2*PI*1975*t)+0.2*sin(2*PI*2637*t))*exp(-5.5*t)':d=0.7:s=48000",
     'click':  "aevalsrc='0.9*sin(2*PI*2300*t)*exp(-140*t)+0.4*sin(2*PI*900*t)*exp(-90*t)':d=0.06:s=48000",
