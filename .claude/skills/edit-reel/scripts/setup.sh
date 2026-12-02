@@ -27,6 +27,17 @@ if ! "$T/.venv/bin/python" -c "import sherpa_onnx, numpy" 2>/dev/null; then
   "$T/.venv/bin/pip" install -q sherpa-onnx numpy
 fi
 
+# AI voiceover (Kokoro, from GitHub releases)
+KREL=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+mkdir -p "$MODELS/kokoro"
+for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -f "$MODELS/kokoro/$f" ] || curl -fsSL -o "$MODELS/kokoro/$f" "$KREL/$f"; done
+V="$SK/voiceover"
+if ! "$V/.venv/bin/python" -c "import kokoro_onnx, soundfile" 2>/dev/null; then
+  python3 -m venv "$V/.venv"
+  "$V/.venv/bin/pip" install -q --upgrade pip
+  "$V/.venv/bin/pip" install -q kokoro-onnx soundfile
+fi
+
 # Effects (51 talking-head effects)
 bash "$SK/effects/scripts/setup.sh" >/dev/null
 
