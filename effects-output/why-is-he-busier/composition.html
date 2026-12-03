@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.72);
+        --green: #00c26a;
+        --red: #ff3434;
+        --glass: rgba(10, 11, 14, 0.8);
+        --line: rgba(255, 255, 255, 0.14);
+        --font-display: "Archivo Black", sans-serif;
+        --font-ui: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-ui); color: var(--ink); }
+      #base { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      /* the head starts around y 560: graphics live in the band above it */
+      .scene { position: absolute; left: 0; top: 0; width: 1080px; height: 560px; z-index: 10; }
+      .band { position: absolute; left: 80px; right: 80px; top: 165px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .display { font-family: var(--font-display); text-transform: uppercase; line-height: 0.95; letter-spacing: -0.01em; text-align: center; text-shadow: 0 6px 28px rgba(0,0,0,.6); }
+      .pill { display: inline-block; font-weight: 900; font-size: 34px; letter-spacing: .12em; text-transform: uppercase; padding: 12px 28px; border-radius: 20px; background: rgba(0,0,0,.62); }
+      .w { display: inline-block; }
+
+      #s1 .display { font-size: 118px; }
+      #s1 .he { color: var(--red); }
+
+      #s2 .bub { margin-top: 22px; width: 820px; padding: 26px 34px 30px; border-radius: 34px 34px 34px 8px; background: #1f2c34; box-shadow: 0 20px 60px rgba(0,0,0,.5); align-self: center; }
+      #s2 .who { font-size: 28px; font-weight: 700; color: #53bdeb; margin-bottom: 8px; }
+      #s2 .ln { font-size: 40px; font-weight: 500; line-height: 1.28; color: #e9edef; }
+      #s2 .tm { text-align: right; font-size: 28px; color: rgba(233,237,239,.55); margin-top: 6px; }
+      #s2 .typing { display: flex; gap: 10px; padding: 8px 0; }
+      #s2 .typing i { width: 14px; height: 14px; border-radius: 50%; background: #8696a0; display: block; }
+
+      #s3 .band { justify-content: flex-start; top: 150px; }
+      #s3 svg { width: 124px; height: 124px; }
+
+      /* the one full-screen cutaway: her search */
+      #ins { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 20; background: radial-gradient(circle at 50% 35%, #1a1f26, #050505 70%); }
+      #ins .phone { position: absolute; left: 215px; top: 300px; width: 650px; height: 1150px; border-radius: 80px; background: #0d0d0f; border: 14px solid #1d1d21; box-shadow: 0 40px 120px rgba(0,0,0,.7); overflow: hidden; }
+      #ins .notch { position: absolute; left: 50%; top: 18px; width: 160px; height: 38px; margin-left: -80px; border-radius: 20px; background: #000; z-index: 5; }
+      #ins .screen { position: absolute; inset: 0; background: #fff; color: #202124; }
+      #ins .sb { position: absolute; left: 32px; right: 32px; top: 90px; height: 96px; border-radius: 48px; background: #fff; display: flex; align-items: center; gap: 18px; padding: 0 30px; box-shadow: 0 4px 16px rgba(0,0,0,.18); z-index: 3; }
+      #ins .sb svg { width: 40px; height: 40px; flex: none; }
+      #ins .q { font-size: 38px; white-space: nowrap; overflow: hidden; flex: 1; }
+      #ins .caret { width: 3px; height: 46px; background: #1a73e8; }
+      #ins .map { position: absolute; left: 0; right: 0; top: 0; height: 600px; background: #e8f0e4; }
+      #ins .map svg.roads { position: absolute; inset: 0; }
+      #ins .pin { position: absolute; width: 84px; height: 84px; margin: -84px 0 0 -42px; }
+      #ins .pin .n { position: absolute; left: 0; width: 84px; top: 16px; text-align: center; color: #fff; font-weight: 900; font-size: 26px; }
+      #ins .sheet { position: absolute; left: 0; right: 0; top: 560px; bottom: 0; background: #fff; border-radius: 40px 40px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.12); padding: 30px 34px; }
+      #ins .grab { width: 90px; height: 10px; border-radius: 5px; background: #dadce0; margin: 0 auto 22px; }
+      #ins .res { display: flex; align-items: center; gap: 22px; padding: 18px 0; border-bottom: 2px solid #f1f3f4; }
+      #ins .num { width: 56px; height: 56px; border-radius: 50%; background: #ea4335; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 28px; flex: none; }
+      #ins .blur { height: 30px; border-radius: 15px; background: linear-gradient(90deg, #c7c9cc, #e3e4e6); }
+      #ins .st { font-size: 28px; color: #e8a400; font-weight: 700; margin-top: 10px; }
+      #ins .top3 { position: absolute; left: 0; right: 0; top: 1520px; text-align: center; }
+      #ins .top3 .display { font-size: 96px; }
+      #ins .top3 .g { color: var(--green); }
+
+      #s5 .row { display: flex; align-items: center; justify-content: space-between; width: 760px; padding: 22px 36px; border-radius: 30px; background: var(--glass); border: 2px solid var(--line); margin: 10px 0; }
+      #s5 .row .display { font-size: 76px; text-shadow: none; text-align: left; }
+      #s5 .row .sub { font-size: 30px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+      #s5 .mk { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 56px; color: #fff; flex: none; }
+
+      #s6 .row { display: flex; align-items: center; gap: 26px; }
+      #s6 svg { width: 130px; height: 130px; flex: none; }
+      #s6 .display { font-size: 84px; text-align: left; }
+      #s6 .display .y { color: var(--red); }
+
+      #s7 .display { font-size: 104px; text-transform: none; font-family: var(--font-display); letter-spacing: -0.02em; }
+
+      #s8 .sb { width: 820px; height: 110px; border-radius: 55px; background: #fff; color: #202124; display: flex; align-items: center; gap: 20px; padding: 0 34px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+      #s8 .sb svg { width: 44px; height: 44px; flex: none; }
+      #s8 .q { font-size: 42px; white-space: nowrap; overflow: hidden; flex: 1; }
+      #s8 .caret { width: 3px; height: 50px; background: #1a73e8; }
+      #s8 .pill { margin-bottom: 24px; }
+
+      #s9 .k { font-size: 54px; font-weight: 900; text-shadow: 0 4px 18px rgba(0,0,0,.7); }
+      #s9 .cta { position: relative; margin-top: 26px; padding: 26px 56px 32px; border-radius: 60px; background: var(--green); color: #04130b; font-family: var(--font-display); font-size: 74px; box-shadow: 0 20px 60px rgba(0,194,106,.4); white-space: nowrap; }
+      #s9 .arr { margin-top: 16px; width: 80px; height: 80px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="49.56" data-width="1080" data-height="1920">
+      <video id="base" class="clip" data-start="0" data-duration="49.56" data-track-index="0" src="assets/base.mp4" playsinline data-has-audio="true"></video>
+
+      <div id="s1" class="scene clip" data-start="2.2" data-duration="2.4" data-track-index="1">
+        <div class="band"><div class="display"><span class="w">Why</span> <span class="w">is</span> <span class="w he">HE</span><br /><span class="w">busier?</span></div></div>
+      </div>
+
+      <div id="s2" class="scene clip" data-start="6.15" data-duration="6.85" data-track-index="1">
+        <div class="band">
+          <div class="pill">I hear this all the time</div>
+          <div class="bub">
+            <div class="who">Business owner</div>
+            <div class="typing"><i></i><i></i><i></i></div>
+            <div class="ln l1">Kingsley, my work is better.</div>
+            <div class="ln l2">My prices are fair.</div>
+            <div class="ln l3">So why is HIS shop always full?</div>
+            <div class="tm">now</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s3" class="scene clip" data-start="21.0" data-duration="1.85" data-track-index="1">
+        <div class="band"><svg viewBox="0 0 24 24"><rect x="6" y="1.5" width="12" height="21" rx="2.6" fill="none" stroke="#fff" stroke-width="1.6" /><rect x="10" y="3.2" width="4" height="1" rx=".5" fill="#fff" /><circle cx="12" cy="19.6" r=".9" fill="#fff" /></svg></div>
+      </div>
+
+      <div id="ins" class="clip" data-start="22.85" data-duration="5.7" data-track-index="2">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="map">
+              <svg class="roads" viewBox="0 0 622 600"><path d="M-10 420 C120 380 220 460 360 400 S560 300 640 330" stroke="#fff" stroke-width="30" fill="none" /><path d="M170 0 L250 600" stroke="#fff" stroke-width="20" /><path d="M450 0 L390 600" stroke="#fff" stroke-width="16" /><path d="M0 230 L622 260" stroke="#fff" stroke-width="12" /><rect x="470" y="440" width="120" height="90" rx="14" fill="#cfe6c8" /><rect x="30" y="250" width="110" height="110" rx="14" fill="#cfe6c8" /></svg>
+              <div class="pin p1" style="left:150px;top:350px"><svg viewBox="0 0 24 24" width="84" height="84"><path d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#ea4335" /></svg><div class="n">1</div></div>
+              <div class="pin p2" style="left:330px;top:300px"><svg viewBox="0 0 24 24" width="84" height="84"><path d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#ea4335" /></svg><div class="n">2</div></div>
+              <div class="pin p3" style="left:500px;top:420px"><svg viewBox="0 0 24 24" width="84" height="84"><path d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#ea4335" /></svg><div class="n">3</div></div>
+            </div>
+            <div class="sb"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#5f6368" stroke-width="2.6" /><line x1="15.5" y1="15.5" x2="22" y2="22" stroke="#5f6368" stroke-width="2.6" stroke-linecap="round" /></svg><div class="q" id="q1"></div><div class="caret"></div></div>
+            <div class="sheet">
+              <div class="grab"></div>
+              <div class="res r1"><div class="num">1</div><div style="flex:1"><div class="blur" style="width:300px"></div><div class="st">★★★★★ · Open now</div></div></div>
+              <div class="res r2"><div class="num">2</div><div style="flex:1"><div class="blur" style="width:250px"></div><div class="st">★★★★☆ · Open now</div></div></div>
+              <div class="res r3"><div class="num">3</div><div style="flex:1"><div class="blur" style="width:330px"></div><div class="st">★★★★☆ · Closes 7pm</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="top3"><div class="display"><span class="w">Top 3.</span> <span class="w g">That's it.</span></div></div>
+      </div>
+
+      <div id="s5" class="scene clip" data-start="28.55" data-duration="3.0" data-track-index="1">
+        <div class="band">
+          <div class="row h"><div><div class="display">His</div><div class="sub">in the top 3</div></div><div class="mk" style="background:var(--green)">✓</div></div>
+          <div class="row y"><div><div class="display">Yours</div><div class="sub">nowhere</div></div><div class="mk" style="background:var(--red)">✕</div></div>
+        </div>
+      </div>
+
+      <div id="s6" class="scene clip" data-start="31.7" data-duration="4.2" data-track-index="1">
+        <div class="band">
+          <div class="row">
+            <svg viewBox="0 0 24 24"><path class="pp" d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#ff3434" /><circle cx="12" cy="8.5" r="3" fill="#fff" /></svg>
+            <div class="display"><span class="w">She's</span> <span class="w">standing</span><br /><span class="w">outside</span> <span class="w y">YOUR shop</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s7" class="scene clip" data-start="41.2" data-duration="1.68" data-track-index="1">
+        <div class="band"><div class="display">She couldn't<br />see you.</div></div>
+      </div>
+
+      <div id="s8" class="scene clip" data-start="42.9" data-duration="2.35" data-track-index="1">
+        <div class="band">
+          <div class="pill">Search yourself. Right now.</div>
+          <div class="sb"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#5f6368" stroke-width="2.6" /><line x1="15.5" y1="15.5" x2="22" y2="22" stroke="#5f6368" stroke-width="2.6" stroke-linecap="round" /></svg><div class="q" id="q2"></div><div class="caret"></div></div>
+        </div>
+      </div>
+
+      <div id="s9" class="scene clip" data-start="45.35" data-duration="4.21" data-track-index="1">
+        <div class="band">
+          <div class="k">Not in the top 3?</div>
+          <div class="cta">Comment "SEE ME"</div>
+          <svg class="arr" viewBox="0 0 24 24"><path d="M12 3 V19 M5 12 L12 20 L19 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", OUT = "power2.in";
+      const leave = (sel, at) => tl.to(sel, { opacity: 0, y: -40, filter: "blur(10px)", duration: 0.25, ease: OUT }, at);
+      const typeText = (el, text, at, dur) => { const o = { n: 0 }; tl.set(o, { n: 0 }, at); tl.to(o, { n: text.length, duration: dur, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, at); };
+
+      // 1 the hook question: words slam, HE punches in red
+      tl.fromTo("#s1 .w", { opacity: 0, scale: 1.9, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out", stagger: 0.2 }, 2.45);
+      tl.fromTo("#s1 .he", { rotation: 0 }, { keyframes: [{ rotation: -6, duration: 0.05 }, { rotation: 5, duration: 0.05 }, { rotation: 0, duration: 0.06 }] }, 2.95);
+      leave("#s1 .band", 4.33);
+
+      // 2 "I hear this all the time", then the owner's message types out line by line
+      tl.fromTo("#s2 .pill", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 6.2);
+      tl.fromTo("#s2 .bub", { opacity: 0, y: 50, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 7.6);
+      tl.set(["#s2 .l1", "#s2 .l2", "#s2 .l3", "#s2 .tm"], { opacity: 0 }, 6.15);
+      tl.fromTo("#s2 .typing i", { y: 0 }, { y: -8, duration: 0.15, yoyo: true, repeat: 1, stagger: 0.07 }, 7.75);
+      tl.to("#s2 .typing", { height: 0, padding: 0, opacity: 0, duration: 0.1 }, 8.6);
+      tl.to("#s2 .l1", { opacity: 1, duration: 0.2 }, 8.62);
+      tl.to("#s2 .l2", { opacity: 1, duration: 0.2 }, 9.9);
+      tl.to(["#s2 .l3", "#s2 .tm"], { opacity: 1, duration: 0.2 }, 11.08);
+      leave("#s2 .band", 12.72);
+
+      // 3 she picks up her phone
+      tl.fromTo("#s3 svg", { opacity: 0, y: 60, rotation: -20, scale: 0.6 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, 21.2);
+      leave("#s3 .band", 22.6);
+
+      // 4 the cutaway: she types, Google answers with three pins and three names
+      tl.fromTo("#ins", { opacity: 0 }, { opacity: 1, duration: 0.18 }, 22.85);
+      tl.fromTo("#ins .phone", { y: 400, scale: 0.92 }, { y: 0, scale: 1, duration: 0.45, ease: "power4.out" }, 22.85);
+      tl.set(["#ins .pin", "#ins .sheet"], { opacity: 0 }, 22.85);
+      typeText(document.getElementById("q1"), "tailor near me", 23.35, 1.9);
+      tl.fromTo("#ins .caret", { opacity: 1 }, { opacity: 0, duration: 0.22, yoyo: true, repeat: 11, ease: "steps(1)" }, 22.9);
+      [".p1", ".p2", ".p3"].forEach((p, i) => tl.fromTo("#ins " + p, { opacity: 0, y: -140 }, { opacity: 1, y: 0, duration: 0.42, ease: "bounce.out" }, 26.5 + i * 0.16));
+      tl.fromTo("#ins .sheet", { opacity: 0, y: 300 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, 26.6);
+      tl.fromTo(["#ins .r1", "#ins .r2", "#ins .r3"], { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.25, ease: IN, stagger: 0.14 }, 26.85);
+      tl.fromTo("#ins .top3 .w", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.out", stagger: 0.3 }, 26.95);
+      tl.to("#ins", { opacity: 0, duration: 0.15 }, 28.4);
+
+      // 5 back on him: his is there, yours isn't
+      tl.fromTo("#s5 .h", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.3, ease: IN }, 28.6);
+      tl.fromTo("#s5 .h .mk", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 28.85);
+      tl.fromTo("#s5 .y", { opacity: 0, x: -80 }, { opacity: 1, x: 0, duration: 0.3, ease: IN }, 29.62);
+      tl.fromTo("#s5 .y .mk", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.4)" }, 29.9);
+      tl.fromTo("#s5 .y", { x: 0 }, { keyframes: [{ x: -12, duration: 0.04 }, { x: 10, duration: 0.04 }, { x: -6, duration: 0.04 }, { x: 0, duration: 0.05 }] }, 30.2);
+      leave("#s5 .band", 31.3);
+
+      // 6 she's standing outside YOUR shop: the pin drops, the words land on "standing outside your shop"
+      tl.fromTo("#s6 svg", { opacity: 0, y: -120 }, { opacity: 1, y: 0, duration: 0.45, ease: "bounce.out" }, 32.85);
+      tl.fromTo("#s6 .w", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.26, ease: IN, stagger: 0.22 }, 33.1);
+      tl.fromTo("#s6 .y", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, 34.75);
+      leave("#s6 .band", 35.62);
+
+      // 7 the payoff, slow and quiet
+      tl.fromTo("#s7 .display", { opacity: 0, y: 24, filter: "blur(14px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power2.out" }, 41.25);
+      leave("#s7 .band", 42.6);
+
+      // 8 search yourself
+      tl.fromTo("#s8 .pill", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 42.92);
+      tl.fromTo("#s8 .sb", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 43.0);
+      typeText(document.getElementById("q2"), "your business", 43.3, 0.85);
+      tl.fromTo("#s8 .caret", { opacity: 1 }, { opacity: 0, duration: 0.22, yoyo: true, repeat: 5, ease: "steps(1)" }, 43.0);
+      leave("#s8 .band", 44.98);
+
+      // 9 the call to action, with an arrow pointing down to the comments
+      tl.fromTo("#s9 .k", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 45.45);
+      tl.fromTo("#s9 .cta", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.42, ease: "back.out(2.2)" }, 47.4);
+      tl.fromTo("#s9 .arr", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, 47.7);
+      tl.to("#s9 .arr", { y: 18, duration: 0.3, yoyo: true, repeat: 5, ease: "sine.inOut" }, 48.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
