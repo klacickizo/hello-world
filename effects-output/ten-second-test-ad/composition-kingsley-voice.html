@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --black: #050505;
+        --ink: #ffffff;
+        --muted: rgba(255, 255, 255, 0.7);
+        --green: #00c26a;
+        --red: #ff3434;
+        --line: rgba(255, 255, 255, 0.14);
+        --card: rgba(16, 17, 21, 0.94);
+        --font-display: "Archivo Black", sans-serif;
+        --font-ui: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--black); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-ui); color: var(--ink); background: var(--black); }
+      .abs { position: absolute; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .display { font-family: var(--font-display); text-transform: uppercase; line-height: 0.95; letter-spacing: -0.01em; text-align: center; }
+      .w { display: inline-block; }
+      .kicker { font-weight: 900; font-size: 36px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); text-align: center; }
+
+      #glowG { left: -300px; top: 150px; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 194, 106, 0.26), rgba(0, 194, 106, 0) 65%); }
+      #glowR { right: -320px; top: 850px; width: 950px; height: 950px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 52, 52, 0.22), rgba(255, 52, 52, 0) 65%); }
+      #ridge { left: 0; top: 1320px; width: 1080px; height: 520px; opacity: 0.07; }
+
+      /* 1 hook: the listing that says you're closed */
+      #s1 .kicker { position: absolute; left: 0; right: 0; top: 250px; }
+      #s1 .lst { position: absolute; left: 110px; top: 360px; width: 860px; border-radius: 44px; background: #fff; color: #202124; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+      #s1 .hero { height: 330px; background: linear-gradient(135deg, #384152, #1c2029); position: relative; }
+      #s1 .hero svg { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; opacity: .35; }
+      #s1 .nm { padding: 34px 44px 0; font-size: 56px; font-weight: 900; }
+      #s1 .rt { padding: 10px 44px 0; font-size: 34px; color: #e8a400; font-weight: 700; }
+      #s1 .stt { padding: 12px 44px 0; font-size: 36px; font-weight: 700; color: #188038; }
+      #s1 .btns { display: flex; gap: 18px; padding: 30px 44px 44px; }
+      #s1 .b { flex: 1; height: 100px; border-radius: 50px; background: #e8f0fe; color: #1a73e8; display: grid; place-items: center; font-size: 32px; font-weight: 700; }
+      #s1 .badge { position: absolute; left: 50%; top: 760px; width: 860px; margin-left: -430px; text-align: center; font-family: var(--font-display); font-size: 84px; line-height: 1; color: #fff; background: var(--red); padding: 24px 0 32px; border-radius: 28px; transform: rotate(-6deg); box-shadow: 0 30px 80px rgba(255,52,52,.45); }
+
+      /* 2 + 3 the test: title, countdown ring, checklist */
+      #s2 .t { position: absolute; left: 0; right: 0; top: 330px; font-size: 128px; }
+      #s2 .t .g { color: var(--green); }
+      #ring { position: absolute; left: 50%; top: 720px; width: 420px; height: 420px; margin-left: -210px; }
+      #ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+      #ring .n { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 190px; }
+      #s3 .card { position: absolute; left: 70px; top: 470px; width: 940px; padding: 34px 46px 40px; border-radius: 44px; background: var(--card); border: 2px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.55); }
+      #s3 .hd { font-family: var(--font-display); font-size: 40px; color: var(--muted); margin-bottom: 8px; }
+      #s3 .it { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 2px solid var(--line); font-size: 46px; font-weight: 700; }
+      #s3 .it:last-child { border-bottom: none; }
+      #s3 .mk { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 42px; color: #fff; background: rgba(255,255,255,.12); flex: none; }
+      #s3 .score { position: absolute; left: 50%; top: 1300px; width: 640px; margin-left: -320px; text-align: center; font-family: var(--font-display); font-size: 120px; line-height: 1; color: var(--red); border: 12px solid var(--red); border-radius: 30px; padding: 16px 0 26px; transform: rotate(-7deg); background: rgba(5,5,5,.6); }
+      #s3 .score small { display: block; font-size: 44px; color: #fff; margin-top: 10px; font-family: var(--font-ui); font-weight: 900; letter-spacing: .1em; }
+      #ring2 { position: absolute; left: 860px; top: 300px; width: 170px; height: 170px; }
+      #ring2 svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+      #ring2 .n { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 72px; }
+
+      /* 4 + 5 the map: she U-turns to your competitor */
+      #s4 .map { position: absolute; left: 70px; top: 300px; width: 940px; height: 1160px; border-radius: 50px; background: #e6eee2; overflow: hidden; box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+      #s4 .map svg.roads { position: absolute; inset: 0; }
+      #s4 .pin { position: absolute; width: 130px; margin-left: -65px; text-align: center; }
+      #s4 .pin svg { width: 130px; height: 130px; }
+      #s4 .lab { position: absolute; left: 50%; top: -64px; transform: translateX(-50%); font-size: 30px; font-weight: 900; padding: 10px 20px; border-radius: 18px; white-space: nowrap; }
+      #s4 .you .lab { background: #fff; color: #9a9a9a; border: 3px solid #d0d0d0; }
+      #s4 .them .lab { background: var(--green); color: #fff; }
+      #s4 .her { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #1a73e8; border: 8px solid #fff; box-shadow: 0 0 0 14px rgba(26,115,232,.25); }
+      #s4 .kick { position: absolute; left: 0; right: 0; top: 170px; }
+      #s4 .ghost { position: absolute; left: 0; right: 0; top: 120px; }
+
+      /* 6 call to action */
+      #me { left: 40px; top: 950px; width: 1000px; height: 1160px; object-fit: cover; object-position: top center; }
+      #s6 .q { position: absolute; left: 0; right: 0; top: 235px; font-size: 118px; }
+      #s6 .q .r { color: var(--red); }
+      #s6 .dm { position: absolute; left: 90px; top: 480px; width: 900px; padding: 28px 36px 32px; border-radius: 40px; background: var(--card); border: 2px solid var(--line); }
+      #s6 .top { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; padding-bottom: 20px; border-bottom: 2px solid var(--line); }
+      #s6 .av { width: 66px; height: 66px; border-radius: 50%; background: #000 url(assets/mark.png) center/80% no-repeat; border: 3px solid var(--green); }
+      #s6 .msgs { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding-top: 24px; }
+      #s6 .bub { font-family: var(--font-display); font-size: 92px; padding: 12px 60px 22px; border-radius: 48px; background: linear-gradient(135deg, var(--green), #00a35a); color: #04130b; }
+      #s6 .seen { font-size: 28px; font-weight: 700; color: var(--muted); }
+      #s6 .btn { position: absolute; left: 50%; top: 800px; width: 880px; margin-left: -440px; text-align: center; padding: 28px 0 34px; border-radius: 70px; font-family: var(--font-display); font-size: 60px; color: #fff; background: var(--red); box-shadow: 0 24px 70px rgba(255, 52, 52, .45); }
+      #s6 .logo { position: absolute; left: 50%; top: 40px; width: 190px; margin-left: -95px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0.0" data-duration="30.4" data-width="1080" data-height="1920">
+      <audio id="vo" class="clip" data-start="0.0" data-duration="29.03" data-track-index="0" data-volume="1" src="assets/vo.wav"></audio>
+
+      <div id="bg" class="full clip" data-start="0.0" data-duration="30.4" data-track-index="1">
+        <div id="glowG" class="abs"></div>
+        <div id="glowR" class="abs"></div>
+        <svg id="ridge" class="abs" viewBox="0 0 1080 520"><path d="M0 520 L300 120 L470 330 L660 40 L1080 520" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" /></svg>
+      </div>
+
+      <div id="s1" class="full clip" data-start="0.0" data-duration="3.764" data-track-index="2">
+        <div class="kicker">Right now on Google</div>
+        <div class="lst">
+          <div class="hero"><svg viewBox="0 0 24 24"><path d="M3 10 L12 3 L21 10 V21 H3 Z" fill="none" stroke="#fff" stroke-width="1.5" /><rect x="9" y="14" width="6" height="7" fill="none" stroke="#fff" stroke-width="1.5" /></svg></div>
+          <div class="nm">Your Business</div>
+          <div class="rt">★★★★★ 4.9 · Shop</div>
+          <div class="stt">Open now</div>
+          <div class="btns"><div class="b">Call</div><div class="b">Directions</div><div class="b">Website</div></div>
+        </div>
+        <div class="badge" data-layout-allow-overlap>PERMANENTLY<br />CLOSED</div>
+      </div>
+
+      <div id="s2" class="full clip" data-start="3.764" data-duration="1.795" data-track-index="2">
+        <div class="t display"><span class="w">The</span> <span class="w g">10-second</span><br /><span class="w">test</span></div>
+        <div id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7" /><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="#00c26a" stroke-width="7" stroke-linecap="round" /></svg><div class="n">10</div></div>
+      </div>
+
+      <div id="s3" class="full clip" data-start="5.507" data-duration="11.43" data-track-index="2">
+        <div class="card">
+          <div class="hd">Search your business name</div>
+          <div class="it i1"><span>Do you show up?</span><div class="mk">✓</div></div>
+          <div class="it i2"><span>Phone number right?</span><div class="mk">✕</div></div>
+          <div class="it i3"><span>Opening hours right?</span><div class="mk">✕</div></div>
+          <div class="it i4"><span>Location pin right?</span><div class="mk">✓</div></div>
+          <div class="it i5"><span>Photos?</span><div class="mk">✕</div></div>
+          <div class="it i6"><span>Reviews?</span><div class="mk">✕</div></div>
+        </div>
+        <div id="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9" /><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="#00c26a" stroke-width="9" stroke-linecap="round" /></svg><div class="n" id="cd">10</div></div>
+        <div class="score" data-layout-allow-overlap>FAILED<small>2 OUT OF 6</small></div>
+      </div>
+
+      <div id="s4" class="full clip" data-start="16.822" data-duration="6.149" data-track-index="2">
+        <div class="kick kicker">One wrong answer…</div>
+        <div class="map">
+          <svg class="roads" viewBox="0 0 940 1160"><path d="M470 1200 L470 760 L200 560 L200 -20" stroke="#fff" stroke-width="44" fill="none" stroke-linejoin="round" /><path d="M470 760 L640 520 L640 -20" stroke="#fff" stroke-width="44" fill="none" stroke-linejoin="round" /><path d="M-20 300 L960 360" stroke="#fff" stroke-width="26" fill="none" /><rect x="40" y="820" width="220" height="200" rx="24" fill="#d2e6cb" /><rect x="620" y="760" width="250" height="230" rx="24" fill="#d2e6cb" /><path class="route" d="M470 1160 L470 760 L200 560 L200 470" stroke="#1a73e8" stroke-width="16" fill="none" stroke-dasharray="4 26" stroke-linecap="round" stroke-linejoin="round" opacity=".7" /></svg>
+          <div class="pin you" style="left:200px;top:250px"><svg viewBox="0 0 24 24"><path d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#9aa0a6" /><circle cx="12" cy="8.5" r="3" fill="#fff" /></svg><div class="lab">YOUR SHOP · Closed?</div></div>
+          <div class="pin them" style="left:640px;top:300px"><svg viewBox="0 0 24 24"><path d="M12 22 C12 22 4 13 4 8.5 A8 8 0 0 1 20 8.5 C20 13 12 22 12 22Z" fill="#00c26a" /><circle cx="12" cy="8.5" r="3" fill="#fff" /></svg><div class="lab">COMPETITOR · OPEN</div></div>
+          <div class="her" style="left:470px;top:1120px"></div>
+        </div>
+        <div class="ghost display" style="font-size:72px">She was looking<br /><span style="color:var(--red)">for you.</span></div>
+      </div>
+
+      <img id="me" class="abs clip" data-start="22.971" data-duration="7.429" data-track-index="3" src="assets/me.png" alt="" />
+
+      <div id="s6" class="full clip" data-start="22.971" data-duration="7.429" data-track-index="2">
+        <img class="logo" src="assets/logo.png" alt="Nebo Enterprises" />
+        <div class="q display">Failed <span class="r">even one?</span></div>
+        <div class="dm">
+          <div class="top"><div class="av"></div>Nebo Enterprises</div>
+          <div class="msgs"><div class="bub">GBP</div><div class="seen">Sent ✓</div></div>
+        </div>
+        <div class="btn">FREE PROFILE CHECK</div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // anchors: [AI voice second, your voice second]; warp() maps one clock onto the other
+      const WARP = [[0, 0], [0.16, 0.16], [0.75, 0.88], [2.67, 2.8], [2.99, 3.12], [3.71, 3.88], [4.83, 4.92], [5.49, 5.6], [6.45, 6.48], [6.99, 6.98], [7.79, 8.1], [8.34, 8.8], [8.82, 9.2], [9.78, 10.31], [10.02, 10.55], [10.98, 11.72], [11.22, 11.88], [12.21, 13.19], [12.45, 13.51], [13.01, 14.44], [13.25, 14.84], [14.16, 16.29], [15.51, 17.33], [16.87, 18.77], [17.87, 20.1], [18.67, 20.98], [19.23, 21.78], [19.95, 23.06], [20.75, 23.78], [21.59, 24.69], [22.39, 25.17], [23.31, 26.02], [24.11, 27.06], [24.75, 27.7]];
+      const warp = t => { if (t >= WARP[WARP.length - 1][0]) return WARP[WARP.length - 1][1] + t - WARP[WARP.length - 1][0]; let i = 0; while (WARP[i + 1][0] <= t) i++; const [x0, y0] = WARP[i], [x1, y1] = WARP[i + 1]; return y0 + (y1 - y0) * (t - x0) / (x1 - x0); };
+      const IN = "power3.out", OUT = "power2.in";
+      const C1 = 2 * Math.PI * 44, C2 = 2 * Math.PI * 42;
+
+      tl.fromTo("#glowG", { x: 0, y: 0 }, { x: 180, y: 260, duration: 30.4, ease: "sine.inOut" }, warp(0));
+      tl.fromTo("#glowR", { x: 0, y: 0 }, { x: -160, y: -300, duration: 30.4, ease: "sine.inOut" }, warp(0));
+      tl.fromTo("#ridge path", { strokeDasharray: 1800, strokeDashoffset: 1800 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.out" }, warp(0.1));
+
+      // 1 the listing looks fine... then CLOSED slams on "you're closed"
+      tl.fromTo("#s1 .kicker", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: IN }, warp(0.1));
+      tl.fromTo("#s1 .lst", { opacity: 0, y: 160, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power4.out" }, warp(0.25));
+      tl.fromTo("#s1 .badge", { opacity: 0, scale: 2.6, rotation: -18 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.22, ease: "power4.in" }, warp(2.72));
+      tl.fromTo("#s1 .lst", { x: 0 }, { keyframes: [{ x: -16, duration: 0.04 }, { x: 14, duration: 0.04 }, { x: -8, duration: 0.04 }, { x: 0, duration: 0.05 }] }, warp(2.94));
+      tl.to("#s1 .stt", { color: "#d93025", duration: 0.05 }, warp(2.94));
+      tl.set("#s1 .stt", { textContent: "Permanently closed" }, warp(2.95));
+      tl.to("#s1 .lst", { filter: "grayscale(1)", duration: 0.3 }, warp(3.0));
+      tl.to("#s1", { opacity: 0, duration: 0.2 }, warp(3.42));
+
+      // 2 the test begins: title words land, the ring fills to 10
+      tl.fromTo("#s2 .w", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.out", stagger: 0.18 }, warp(3.65));
+      tl.fromTo("#ring", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, warp(4.2));
+      tl.fromTo("#ring .arc", { strokeDasharray: C1, strokeDashoffset: C1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }, warp(4.3));
+      tl.to("#s2", { opacity: 0, duration: 0.18 }, warp(5.25));
+
+      // 3 the checklist: each question lands as he asks it, then gets its tick or cross; the timer runs down
+      tl.fromTo("#s3 .card", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, warp(5.42));
+      tl.set(["#s3 .it"], { opacity: 0 }, warp(5.4));
+      tl.fromTo("#ring2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, warp(5.45));
+      const cd = { v: 10 }, cde = document.getElementById("cd");
+      tl.fromTo("#ring2 .arc", { strokeDasharray: C2, strokeDashoffset: 0 }, { strokeDashoffset: C2, duration: 10.016, ease: "none" }, warp(5.6));
+      tl.to(cd, { v: 0, duration: 10.016, ease: "none", onUpdate: () => { cde.textContent = Math.ceil(cd.v); } }, warp(5.6));
+      tl.to("#ring2 .arc", { stroke: "#ff3434", duration: 0.4 }, warp(11.8));
+      const items = [[".i1", 6.95, true], [".i2", 8.8, false], [".i3", 9.98, false], [".i4", 11.0, true], [".i5", 12.2, false], [".i6", 13.0, false]];
+      items.forEach(([s, at, ok]) => {
+        tl.fromTo("#s3 " + s, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.28, ease: IN }, warp(at));
+        tl.fromTo("#s3 " + s + " .mk", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, backgroundColor: ok ? "#00c26a" : "#ff3434", duration: 0.3, ease: "back.out(2.6)" }, warp(at + 0.5));
+      });
+      tl.fromTo("#s3 .score", { opacity: 0, scale: 2.4, rotation: -16 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.22, ease: "power4.in" }, warp(13.62));
+      tl.to("#s3", { opacity: 0, duration: 0.2 }, warp(14.8));
+
+      // 4 she heads for your shop, sees "closed", U-turns to the competitor
+      tl.fromTo("#s4 .kick", { opacity: 0 }, { opacity: 1, duration: 0.3 }, warp(14.88));
+      tl.fromTo("#s4 .map", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: IN }, warp(14.88));
+      tl.fromTo(["#s4 .you", "#s4 .them"], { opacity: 0, y: -100 }, { opacity: 1, y: 0, duration: 0.4, ease: "bounce.out", stagger: 0.15 }, warp(14.95));
+      tl.fromTo("#s4 .route", { strokeDashoffset: 0 }, { strokeDashoffset: -300, duration: 6.111, ease: "none" }, warp(14.9));
+      tl.fromTo("#s4 .her", { x: 0, y: 0 }, { x: 0, y: -360, duration: 0.55, ease: "power1.inOut" }, warp(15.05));
+      tl.to("#s4 .her", { x: -210, y: -520, duration: 0.5, ease: "power1.inOut" }, warp(15.6));
+      tl.to("#s4 .her", { x: 0, y: -360, duration: 0.4, ease: "power1.inOut" }, warp(16.15));
+      tl.to("#s4 .her", { x: 170, y: -700, duration: 0.65, ease: "power1.inOut" }, warp(16.55));
+      tl.fromTo("#s4 .them", { scale: 1 }, { scale: 1.18, duration: 0.18, yoyo: true, repeat: 1 }, warp(17.22));
+      tl.to("#s4 .kick", { opacity: 0, duration: 0.2 }, warp(17.7));
+      // 5 ...and you never knew: your pin fades out
+      tl.to("#s4 .you", { opacity: 0.25, filter: "blur(2px)", duration: 0.6 }, warp(17.85));
+      tl.fromTo("#s4 .ghost", { opacity: 0, y: 30, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, warp(17.95));
+      tl.to("#s4", { opacity: 0, duration: 0.2 }, warp(19.7));
+
+      // 6 failed even one? the DM sends "GBP", free profile check, logo, you
+      tl.fromTo("#s6 .logo", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, warp(19.9));
+      tl.fromTo("#s6 .q", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power4.out" }, warp(19.95));
+      tl.fromTo("#me", { y: 500, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, warp(20.2));
+      tl.fromTo("#s6 .dm", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.35, ease: IN }, warp(21.4));
+      tl.fromTo("#s6 .bub", { opacity: 0, y: 70, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, warp(22.35));
+      tl.fromTo("#s6 .seen", { opacity: 0 }, { opacity: 1, duration: 0.2 }, warp(22.8));
+      tl.fromTo("#s6 .btn", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, warp(23.7));
+      tl.to("#s6 .btn", { scale: 1.06, duration: 0.35, yoyo: true, repeat: 5, ease: "sine.inOut" }, warp(24.4));
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
